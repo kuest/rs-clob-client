@@ -58,11 +58,8 @@ pub struct Client<S: State = Unauthenticated> {
 
 impl Default for Client<Unauthenticated> {
     fn default() -> Self {
-        Self::new(
-            "wss://ws-subscriptions-clob.polymarket.com",
-            Config::default(),
-        )
-        .expect("WebSocket client with default endpoint should succeed")
+        Self::new("wss://ws-subscriptions-clob.kuest.com", Config::default())
+            .expect("WebSocket client with default endpoint should succeed")
     }
 }
 
@@ -663,4 +660,21 @@ fn channel_endpoint(base: &str, channel: ChannelType) -> String {
         ChannelType::User => "user",
     };
     format!("{trimmed}/ws/{segment}")
+}
+
+#[cfg(test)]
+mod tests {
+    use super::*;
+
+    #[test]
+    fn authenticated_default_uses_kuest_user_endpoint() -> Result<()> {
+        let client = Client::default().authenticate(Credentials::default(), Address::ZERO)?;
+
+        assert_eq!(
+            channel_endpoint(&client.inner.base_endpoint, ChannelType::User),
+            "wss://ws-subscriptions-clob.kuest.com/ws/user"
+        );
+
+        Ok(())
+    }
 }
